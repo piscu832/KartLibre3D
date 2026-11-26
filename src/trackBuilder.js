@@ -829,6 +829,9 @@
     pitBuilding.position.set(-TRACK_HALF_WIDTH - 10.5, 0, 14);
     pitGroup.add(pitBuilding);
 
+    const darkGlassMat = new THREE.MeshStandardMaterial({ color: "#1B222C", roughness: 0.15, metalness: 0.7 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: "#323842", roughness: 0.5 });
+
     if (!isV2) {
       // Edificio Oficial Waterplast de los boxes del Kartódromo de Buenos Aires (Foto 2)
       const waterplastBlueMat = new THREE.MeshStandardMaterial({
@@ -917,8 +920,6 @@
       }
     } else {
       const wallMat = new THREE.MeshStandardMaterial({ color: "#D8DDE3", roughness: 0.65 });
-      const darkGlassMat = new THREE.MeshStandardMaterial({ color: "#1B222C", roughness: 0.15, metalness: 0.7 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: "#323842", roughness: 0.5 });
 
       const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 68), wallMat);
       baseBlock.position.set(0, 2.1, 0);
