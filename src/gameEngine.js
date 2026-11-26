@@ -2,7 +2,7 @@
 // - Formato Oficial de 3 Etapas:
 //   1) Reconocimiento (1 Vuelta)
 //   2) Clasificación (3 Vueltas) -> Ordena la Parrilla de Salida según mejor tiempo de vuelta
-//   3) Carrera Final (30 Vueltas) con los 8 corredores compitiendo contra el usuario
+//   3) Carrera Final (20 Vueltas) con los 8 corredores compitiendo contra el usuario
 // - IA Competitiva sobre trazado de 10 curvas con adelantamientos y colisiones rueda a rueda
 // - Cámaras Duales (Cockpit 1ª Persona / Exterior 3ª Persona)
 
@@ -1150,7 +1150,7 @@
     });
   }
 
-  // Transición al terminar cada una de las 3 Etapas (Reconocimiento -> Clasificación -> Carrera Final 30 vueltas)
+  // Transición al terminar cada una de las 3 Etapas (Reconocimiento -> Clasificación -> Carrera Final 20 vueltas)
   function onStageComplete() {
     const modal = document.getElementById("finish-modal");
     const tbody = document.getElementById("finish-standings-body");
@@ -1193,7 +1193,7 @@
       // Ordenar a los 8 corredores por su Mejor Tiempo de Clasificación (de menor a mayor)
       const qualySorted = karts.slice().sort((a, b) => a.bestLapTime - b.bestLapTime);
 
-      // ACTUALIZAR EL ORDEN DE PARRILLA OFICIAL PARA LA CARRERA DE 30 VUELTAS
+      // ACTUALIZAR EL ORDEN DE PARRILLA OFICIAL PARA LA CARRERA DE 20 VUELTAS
       currentGridOrder = qualySorted.map((k) => k.racer);
 
       const playerPoleRank = qualySorted.indexOf(playerKart) + 1;
@@ -2374,14 +2374,14 @@
 
     if (btnMinus) {
       btnMinus.addEventListener("click", () => {
-        const current = parseInt(inputLaps.value, 10) || 30;
+        const current = parseInt(inputLaps.value, 10) || 20;
         applyRaceLaps(Math.max(1, current - 1));
         saveSettings();
       });
     }
     if (btnPlus) {
       btnPlus.addEventListener("click", () => {
-        const current = parseInt(inputLaps.value, 10) || 30;
+        const current = parseInt(inputLaps.value, 10) || 20;
         applyRaceLaps(Math.min(100, current + 1));
         saveSettings();
       });
