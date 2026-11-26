@@ -262,6 +262,190 @@
     return geo;
   }
 
+  // Textura procedural de alambrado olímpico / romboidal (Foto 1 y Foto 2)
+  let cachedChainLinkTex = null;
+  function getChainLinkTexture() {
+    if (cachedChainLinkTex) return cachedChainLinkTex;
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.strokeStyle = "rgba(165, 178, 192, 0.95)";
+    ctx.lineWidth = 3.2;
+    for (let i = -128; i <= 256; i += 16) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 128, 128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i, 128); ctx.lineTo(i + 128, 0); ctx.stroke();
+    }
+    cachedChainLinkTex = new THREE.CanvasTexture(canvas);
+    cachedChainLinkTex.wrapS = THREE.RepeatWrapping;
+    cachedChainLinkTex.wrapT = THREE.RepeatWrapping;
+    return cachedChainLinkTex;
+  }
+
+  // Banners oficiales de sponsors de Buenos Aires (LÜSQTOFF, Waterplast, ROTAX, RUS - Foto 1)
+  let cachedSponsorTextures = null;
+  function getSponsorBannerTextures() {
+    if (cachedSponsorTextures) return cachedSponsorTextures;
+
+    // 1. LÜSQTOFF
+    const c1 = document.createElement("canvas");
+    c1.width = 512; c1.height = 128;
+    const ctx1 = c1.getContext("2d");
+    ctx1.fillStyle = "#FF5800";
+    ctx1.fillRect(0, 0, 512, 128);
+    ctx1.fillStyle = "#14171C";
+    ctx1.fillRect(0, 0, 16, 128); ctx1.fillRect(512 - 16, 0, 16, 128);
+    ctx1.fillStyle = "#FFFFFF";
+    ctx1.font = "italic 900 68px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx1.textAlign = "center"; ctx1.textBaseline = "middle";
+    ctx1.fillText("LÜSQTOFF", 256, 54);
+    ctx1.fillStyle = "#14171C";
+    ctx1.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+    ctx1.fillText("HERRAMIENTAS • POWER TOOLS", 256, 104);
+
+    // 2. Waterplast
+    const c2 = document.createElement("canvas");
+    c2.width = 512; c2.height = 128;
+    const ctx2 = c2.getContext("2d");
+    ctx2.fillStyle = "#005BA6";
+    ctx2.fillRect(0, 0, 512, 128);
+    ctx2.fillStyle = "#38BDF8";
+    ctx2.beginPath(); ctx2.arc(70, 64, 38, 0, Math.PI * 2); ctx2.fill();
+    ctx2.fillStyle = "#005BA6";
+    ctx2.beginPath(); ctx2.arc(84, 58, 32, 0, Math.PI * 2); ctx2.fill();
+    ctx2.fillStyle = "#FFFFFF";
+    ctx2.font = "italic 900 64px 'Segoe UI', Arial, sans-serif";
+    ctx2.textAlign = "left"; ctx2.textBaseline = "middle";
+    ctx2.fillText("Waterplast", 125, 54);
+    ctx2.fillStyle = "#BAE6FD";
+    ctx2.font = "900 22px 'Segoe UI', Arial, sans-serif";
+    ctx2.fillText("A TU AGUA", 130, 98);
+
+    // 3. ROTAX
+    const c3 = document.createElement("canvas");
+    c3.width = 512; c3.height = 128;
+    const ctx3 = c3.getContext("2d");
+    ctx3.fillStyle = "#F8FAFC";
+    ctx3.fillRect(0, 0, 512, 128);
+    ctx3.fillStyle = "#D51C24";
+    ctx3.fillRect(0, 0, 512, 14); ctx3.fillRect(0, 114, 512, 14);
+    ctx3.fillStyle = "#D51C24";
+    ctx3.font = "italic 900 78px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx3.textAlign = "center"; ctx3.textBaseline = "middle";
+    ctx3.fillText("ROTAX", 256, 56);
+    ctx3.fillStyle = "#1E293B";
+    ctx3.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+    ctx3.fillText("MAX CHALLENGE ARGENTINA", 256, 98);
+
+    // 4. RUS (Río Uruguay Seguros)
+    const c4 = document.createElement("canvas");
+    c4.width = 512; c4.height = 128;
+    const ctx4 = c4.getContext("2d");
+    ctx4.fillStyle = "#0288D1";
+    ctx4.fillRect(0, 0, 512, 128);
+    ctx4.fillStyle = "#D51C24";
+    ctx4.beginPath(); ctx4.moveTo(35, 20); ctx4.lineTo(75, 64); ctx4.lineTo(35, 108); ctx4.lineTo(15, 108); ctx4.lineTo(55, 64); ctx4.lineTo(15, 20); ctx4.closePath(); ctx4.fill();
+    ctx4.fillStyle = "#FFFFFF";
+    ctx4.font = "italic 900 66px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx4.textAlign = "left"; ctx4.textBaseline = "middle";
+    ctx4.fillText("RUS", 95, 52);
+    ctx4.font = "900 20px 'Segoe UI', Arial, sans-serif";
+    ctx4.fillText("RÍO URUGUAY SEGUROS", 95, 96);
+
+    cachedSponsorTextures = [
+      new THREE.CanvasTexture(c1),
+      new THREE.CanvasTexture(c2),
+      new THREE.CanvasTexture(c3),
+      new THREE.CanvasTexture(c4)
+    ];
+    cachedSponsorTextures.forEach((t) => { t.anisotropy = 4; });
+    return cachedSponsorTextures;
+  }
+
+  // La icónica Tribuna Monumental de hormigón brutalista del Autódromo de Buenos Aires (Foto 1)
+  function createGalvezMonumentalGrandstand() {
+    const group = new THREE.Group();
+    const concreteMat = new THREE.MeshStandardMaterial({ color: "#828994", roughness: 0.82, metalness: 0.08 });
+    const darkConcreteMat = new THREE.MeshStandardMaterial({ color: "#505662", roughness: 0.88, metalness: 0.05 });
+
+    const GS_WIDTH = 96;
+    const GS_DEPTH = 36;
+    const CANOPY_ANGLE = 0.70; // ~40 grados de inclinación
+
+    // 10 Columnas / pilares masivos de hormigón armado
+    const pillarGeomFront = new THREE.BoxGeometry(1.8, 22, 2.2);
+    const pillarGeomBack = new THREE.BoxGeometry(2.0, 32, 2.6);
+    for (let i = 0; i < 10; i++) {
+      const z = -GS_WIDTH * 0.45 + (i / 9) * GS_WIDTH * 0.9;
+      const pf = new THREE.Mesh(pillarGeomFront, concreteMat);
+      pf.position.set(-9, 11, z);
+      pf.castShadow = true;
+      group.add(pf);
+
+      const pb = new THREE.Mesh(pillarGeomBack, concreteMat);
+      pb.position.set(9, 16, z);
+      pb.castShadow = true;
+      group.add(pb);
+    }
+
+    // Techo voladizo masivo inclinado (Canopy de hormigón característico)
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(GS_DEPTH + 6, 1.4, GS_WIDTH + 4), concreteMat);
+    roofSlab.position.set(0, 27, 0);
+    roofSlab.rotation.z = -CANOPY_ANGLE;
+    roofSlab.castShadow = true;
+    roofSlab.receiveShadow = true;
+    group.add(roofSlab);
+
+    // Costillas / vigas maestras bajo el techo
+    for (let i = 0; i < 10; i++) {
+      const z = -GS_WIDTH * 0.45 + (i / 9) * GS_WIDTH * 0.9;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(GS_DEPTH + 4, 2.0, 1.1), darkConcreteMat);
+      rib.position.set(0, 25.8, z);
+      rib.rotation.z = -CANOPY_ANGLE;
+      group.add(rib);
+    }
+
+    // Gradas escalonadas de hormigón (18 niveles)
+    const stepDepth = 1.35;
+    const stepHeight = 0.85;
+    for (let s = 0; s < 18; s++) {
+      const step = new THREE.Mesh(
+        new THREE.BoxGeometry(stepDepth, stepHeight, GS_WIDTH - 2),
+        s % 2 === 0 ? concreteMat : darkConcreteMat
+      );
+      step.position.set(-11 + s * stepDepth * 0.85, 4.2 + s * stepHeight, 0);
+      step.castShadow = true;
+      step.receiveShadow = true;
+      group.add(step);
+    }
+
+    // Paredes laterales triangulares de hormigón
+    [-1, 1].forEach((side) => {
+      const z = side * (GS_WIDTH * 0.5 + 0.2);
+      const wallGeom = new THREE.BufferGeometry();
+      const vertices = new Float32Array([
+        -18, 0, z,   14, 0, z,   14, 38, z,
+        -18, 0, z,   14, 38, z,  -18, 14, z
+      ]);
+      wallGeom.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+      wallGeom.computeVertexNormals();
+      const wall = new THREE.Mesh(wallGeom, concreteMat);
+      wall.castShadow = true;
+      group.add(wall);
+    });
+
+    // Reflectores de iluminación en el borde superior del techo
+    for (let i = 0; i < 8; i++) {
+      const z = -GS_WIDTH * 0.4 + (i / 7) * GS_WIDTH * 0.8;
+      const flood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 2.4), darkConcreteMat);
+      flood.position.set(13.8, 38.5, z);
+      group.add(flood);
+    }
+
+    return group;
+  }
+
   window.buildKartodromoTrack = function (scene, isRain, trackId) {
     trackId = (trackId === "V2") ? "V2" : "V1";
     const trackDef = (window.TRACKS_CATALOG && window.TRACKS_CATALOG[trackId]) || (window.TRACKS_CATALOG && window.TRACKS_CATALOG.V1) || {
@@ -640,38 +824,124 @@
     pitGroup.rotation.y = Math.atan2(pitAnchor.tan.x, pitAnchor.tan.z);
     trackGroup.add(pitGroup);
 
-    // Edificio de Boxes a la izquierda de la recta (Imagen 1)
+    // Edificio de Boxes a la izquierda de la recta
     const pitBuilding = new THREE.Group();
-    pitBuilding.position.set(-TRACK_HALF_WIDTH - 9.5, 0, 12);
+    pitBuilding.position.set(-TRACK_HALF_WIDTH - 10.5, 0, 14);
     pitGroup.add(pitBuilding);
 
-    const wallMat = new THREE.MeshStandardMaterial({ color: "#D8DDE3", roughness: 0.65 });
-    const darkGlassMat = new THREE.MeshStandardMaterial({ color: "#1B222C", roughness: 0.15, metalness: 0.7 });
-    const roofMat = new THREE.MeshStandardMaterial({ color: "#323842", roughness: 0.5 });
+    if (!isV2) {
+      // Edificio Oficial Waterplast de los boxes del Kartódromo de Buenos Aires (Foto 2)
+      const waterplastBlueMat = new THREE.MeshStandardMaterial({
+        color: "#005BA6",
+        roughness: 0.52,
+        metalness: 0.15
+      });
+      const darkMetalMat = new THREE.MeshStandardMaterial({
+        color: "#181B22",
+        roughness: 0.55,
+        metalness: 0.82
+      });
 
-    // Base planta baja y balcón primer piso
-    const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 68), wallMat);
-    baseBlock.position.set(0, 2.1, 0);
-    pitBuilding.add(baseBlock);
+      // Fachada con logotipo Waterplast de alta resolución
+      const wpCanvas = document.createElement("canvas");
+      wpCanvas.width = 1024;
+      wpCanvas.height = 256;
+      const wpCtx = wpCanvas.getContext("2d");
+      wpCtx.fillStyle = "#005BA6";
+      wpCtx.fillRect(0, 0, 1024, 256);
+      // Paneles metálicos acanalados
+      wpCtx.strokeStyle = "#004780";
+      wpCtx.lineWidth = 3;
+      for (let x = 0; x < 1024; x += 32) {
+        wpCtx.beginPath(); wpCtx.moveTo(x, 0); wpCtx.lineTo(x, 256); wpCtx.stroke();
+      }
+      // Logo Waterplast grande en blanco y celeste
+      wpCtx.fillStyle = "#38BDF8";
+      wpCtx.beginPath(); wpCtx.arc(160, 115, 65, 0, Math.PI * 2); wpCtx.fill();
+      wpCtx.fillStyle = "#005BA6";
+      wpCtx.beginPath(); wpCtx.arc(180, 105, 56, 0, Math.PI * 2); wpCtx.fill();
+      wpCtx.fillStyle = "#FFFFFF";
+      wpCtx.font = "italic 900 96px 'Segoe UI', Arial, sans-serif";
+      wpCtx.textAlign = "left"; wpCtx.textBaseline = "middle";
+      wpCtx.fillText("Waterplast", 245, 105);
+      wpCtx.fillStyle = "#E0F2FE";
+      wpCtx.font = "900 34px 'Segoe UI', Arial, sans-serif";
+      wpCtx.fillText("A TU AGUA", 255, 175);
+      const wpTex = new THREE.CanvasTexture(wpCanvas);
 
-    const upperBlock = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.8, 68), wallMat);
-    upperBlock.position.set(-0.2, 6.1, 0);
-    pitBuilding.add(upperBlock);
+      // Galpón principal azul Waterplast
+      const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(11, 6.2, 72), waterplastBlueMat);
+      baseBlock.position.set(0, 3.1, 0);
+      baseBlock.castShadow = true;
+      baseBlock.receiveShadow = true;
+      pitBuilding.add(baseBlock);
 
-    // Ventanales oscuros y columnas blancas del primer piso
-    const windowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.4, 65), darkGlassMat);
-    windowStrip.position.set(4.6, 6.0, 0);
-    pitBuilding.add(windowStrip);
+      // Cartel frontal grande Waterplast
+      const wpSignPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(38, 9.5),
+        new THREE.MeshBasicMaterial({ map: wpTex, side: THREE.DoubleSide })
+      );
+      wpSignPlane.rotation.y = Math.PI / 2;
+      wpSignPlane.position.set(5.55, 6.2, 0);
+      pitBuilding.add(wpSignPlane);
 
-    for (let z = -30; z <= 30; z += 5) {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.8, 0.55), wallMat);
-      col.position.set(4.65, 6.1, z);
-      pitBuilding.add(col);
+      // Techo voladizo de boxes (toldo negro extendido sobre los karts - Foto 2)
+      const awning = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.35, 74), darkMetalMat);
+      awning.position.set(6.2, 5.2, 0);
+      awning.castShadow = true;
+      pitBuilding.add(awning);
+
+      // Columnas metálicas que sostienen el alero
+      for (let z = -32; z <= 32; z += 8) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 5.2, 8), darkMetalMat);
+        post.position.set(9.8, 2.6, z);
+        post.castShadow = true;
+        pitBuilding.add(post);
+      }
+
+      // Suelo de la calle de boxes con cajones de estacionamiento blancos (Foto 2)
+      const pitFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.2, 74),
+        new THREE.MeshStandardMaterial({ color: "#2B2F38", roughness: 0.85 })
+      );
+      pitFloor.rotation.x = -Math.PI / 2;
+      pitFloor.position.set(6.0, 0.045, 0);
+      pitBuilding.add(pitFloor);
+
+      const lineMat = new THREE.MeshBasicMaterial({ color: "#F8FAFC" });
+      for (let b = -28; b <= 28; b += 7) {
+        const boxLine = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 0.18), lineMat);
+        boxLine.rotation.x = -Math.PI / 2;
+        boxLine.position.set(6.0, 0.052, b);
+        pitBuilding.add(boxLine);
+      }
+    } else {
+      const wallMat = new THREE.MeshStandardMaterial({ color: "#D8DDE3", roughness: 0.65 });
+      const darkGlassMat = new THREE.MeshStandardMaterial({ color: "#1B222C", roughness: 0.15, metalness: 0.7 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: "#323842", roughness: 0.5 });
+
+      const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 68), wallMat);
+      baseBlock.position.set(0, 2.1, 0);
+      pitBuilding.add(baseBlock);
+
+      const upperBlock = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.8, 68), wallMat);
+      upperBlock.position.set(-0.2, 6.1, 0);
+      pitBuilding.add(upperBlock);
+
+      const windowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.4, 65), darkGlassMat);
+      windowStrip.position.set(4.6, 6.0, 0);
+      pitBuilding.add(windowStrip);
+
+      for (let z = -30; z <= 30; z += 5) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.8, 0.55), wallMat);
+        col.position.set(4.65, 6.1, z);
+        pitBuilding.add(col);
+      }
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.6, 70), roofMat);
+      roof.position.set(0, 8.2, 0);
+      pitBuilding.add(roof);
     }
-
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.6, 70), roofMat);
-    roof.position.set(0, 8.2, 0);
-    pitBuilding.add(roof);
 
     // Torre de Control elevada gris con marcos de ventana rojos a la derecha de la recta (Imagen 1)
     const towerGroup = new THREE.Group();
@@ -753,26 +1023,92 @@
       instancedTires.renderOrder = 4;
       trackGroup.add(instancedTires);
     } else {
-      // Circuito clásico V1: Barreras de neumáticos rojos y blancos en curvas + conos
-      const tireBarrierGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.05, 10);
-      const redTireMat = new THREE.MeshStandardMaterial({ color: "#C62828", roughness: 0.7 });
-      const whiteTireMat = new THREE.MeshStandardMaterial({ color: "#ECEFF1", roughness: 0.7 });
-      const coneGeo = new THREE.ConeGeometry(0.24, 0.68, 10);
-      const coneMat = new THREE.MeshStandardMaterial({ color: "#FF6D00", roughness: 0.4 });
+      // Circuito clásico V1 (Buenos Aires - Foto 1 y 2):
+      // Alambrado olímpico romboidal + Banners sponsors oficiales + Pilas de neumáticos reales (negros y azul marino) + Bloques azul/blanco
+      const chainLinkTex = getChainLinkTexture();
+      const sponsorTexs = getSponsorBannerTextures();
+
+      // 1. Alambrado perimetral olímpico con postes galvanizados (Foto 1 y 2)
+      const fenceMat = new THREE.MeshStandardMaterial({
+        map: chainLinkTex,
+        transparent: true,
+        alphaTest: 0.35,
+        roughness: 0.45,
+        metalness: 0.65,
+        side: THREE.DoubleSide
+      });
+      const fencePostMat = new THREE.MeshStandardMaterial({ color: "#788494", roughness: 0.4, metalness: 0.7 });
+      const fencePostGeom = new THREE.CylinderGeometry(0.06, 0.06, 2.7, 8);
+
+      for (let i = 0; i < SEGMENTS; i += 8) {
+        const s = samples[i];
+        const sNext = samples[(i + 8) % SEGMENTS];
+        const fPos1 = s.pt.clone().addScaledVector(s.right, TRACK_HALF_WIDTH + 3.8);
+        const fPos2 = sNext.pt.clone().addScaledVector(sNext.right, TRACK_HALF_WIDTH + 3.8);
+
+        const post = new THREE.Mesh(fencePostGeom, fencePostMat);
+        post.position.set(fPos1.x, 1.35, fPos1.z);
+        trackGroup.add(post);
+
+        const fDist = fPos1.distanceTo(fPos2);
+        const fenceMesh = new THREE.Mesh(new THREE.PlaneGeometry(fDist, 2.6), fenceMat);
+        const midPos = fPos1.clone().add(fPos2).multiplyScalar(0.5);
+        fenceMesh.position.set(midPos.x, 1.35, midPos.z);
+        fenceMesh.rotation.y = Math.atan2(fPos2.x - fPos1.x, fPos2.z - fPos1.z);
+        trackGroup.add(fenceMesh);
+      }
+
+      // 2. Pilas de neumáticos reales (negros y azul marino) y Bloques de contención azul y blanco
+      const tireGeoReal = new THREE.CylinderGeometry(0.40, 0.40, 0.28, 12);
+      const matTireBlack = new THREE.MeshStandardMaterial({ color: "#16181C", roughness: 0.75 });
+      const matTireBlueDark = new THREE.MeshStandardMaterial({ color: "#1B365D", roughness: 0.70 });
+      const matBarrierBlue = new THREE.MeshStandardMaterial({ color: "#005BA6", roughness: 0.5 });
+      const matBarrierWhite = new THREE.MeshStandardMaterial({ color: "#F8FAFC", roughness: 0.5 });
 
       for (let i = 0; i < SEGMENTS; i += 6) {
         const s = samples[i];
-        if (s.speedHint < 0.76) {
-          const isRed = (i % 12 === 0);
-          const barrierPos = s.pt.clone().addScaledVector(s.right, TRACK_HALF_WIDTH + 2.8);
-          const tireStack = new THREE.Mesh(tireBarrierGeo, isRed ? redTireMat : whiteTireMat);
-          tireStack.position.set(barrierPos.x, 0.52, barrierPos.z);
-          trackGroup.add(tireStack);
-        } else if (i % 36 === 0) {
-          const conePos = s.pt.clone().addScaledVector(s.right, -TRACK_HALF_WIDTH - 0.85);
-          const cone = new THREE.Mesh(coneGeo, coneMat);
-          cone.position.set(conePos.x, 0.34, conePos.z);
-          trackGroup.add(cone);
+        if (s.speedHint < 0.82) {
+          // Zonas de curvas y frenada: filas de neumáticos apilados negros y azul marino (Foto 1)
+          const bPos = s.pt.clone().addScaledVector(s.right, TRACK_HALF_WIDTH + 1.4);
+          for (let row = 0; row < 2; row++) {
+            for (let stack = 0; stack < 3; stack++) {
+              const isDarkBlue = (i + row + stack) % 3 === 0;
+              const tire = new THREE.Mesh(tireGeoReal, isDarkBlue ? matTireBlueDark : matTireBlack);
+              tire.position.set(
+                bPos.x + (s.right.x * row * 0.75),
+                0.14 + stack * 0.28,
+                bPos.z + (s.right.z * row * 0.75)
+              );
+              tire.castShadow = true;
+              trackGroup.add(tire);
+            }
+          }
+        } else if (i < 80 || i > SEGMENTS - 80) {
+          // Recta principal / boxes: Bloques de contención azul y blanco alternados (Foto 2)
+          const isBlue = (Math.floor(i / 6) % 2 === 0);
+          const block = new THREE.Mesh(
+            new THREE.BoxGeometry(1.4, 0.75, 0.55),
+            isBlue ? matBarrierBlue : matBarrierWhite
+          );
+          const bPos = s.pt.clone().addScaledVector(s.right, -TRACK_HALF_WIDTH - 0.95);
+          block.position.set(bPos.x, 0.38, bPos.z);
+          block.rotation.y = Math.atan2(s.tan.x, s.tan.z);
+          block.castShadow = true;
+          trackGroup.add(block);
+        }
+
+        // Banners de sponsors oficiales (LÜSQTOFF, Waterplast, ROTAX, RUS) en las curvas y rectas (Foto 1)
+        if (i % 24 === 0) {
+          const bannerIdx = (i / 24) % sponsorTexs.length;
+          const bannerTex = sponsorTexs[bannerIdx];
+          const bannerPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.4, 1.15),
+            new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide })
+          );
+          const bPos = s.pt.clone().addScaledVector(s.right, TRACK_HALF_WIDTH + 2.45);
+          bannerPlane.position.set(bPos.x, 0.85, bPos.z);
+          bannerPlane.rotation.y = Math.atan2(s.tan.x, s.tan.z);
+          trackGroup.add(bannerPlane);
         }
       }
     }
@@ -852,6 +1188,35 @@
       gs.rotation.y = Math.atan2(s.tan.x, s.tan.z) + Math.PI;
       trackGroup.add(gs);
     });
+
+    if (!isV2) {
+      // 1. La icónica Tribuna Monumental del Autódromo de Buenos Aires en el horizonte (Foto 1)
+      const galvezGrandstand = createGalvezMonumentalGrandstand();
+      // Ubicada en el fondo exterior visible al transitar las curvas y rectas de Track V1 (Foto 1)
+      galvezGrandstand.position.set(-85, 0, -145);
+      galvezGrandstand.rotation.y = 0.52;
+      trackGroup.add(galvezGrandstand);
+
+      // 2. Línea de arboleda espesa en el horizonte detrás de la tribuna (Foto 1)
+      const treeTrunkMat = new THREE.MeshStandardMaterial({ color: "#3E2723", roughness: 0.9 });
+      const treeLeafMat = new THREE.MeshStandardMaterial({ color: "#1B4D20", roughness: 0.8 });
+      for (let t = 0; t < 22; t++) {
+        const treeGroup = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.55, 9, 8), treeTrunkMat);
+        trunk.position.y = 4.5;
+        treeGroup.add(trunk);
+
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(5.2 + (t % 3) * 0.7, 8, 8), treeLeafMat);
+        crown.scale.set(1.15, 1.35, 1.05);
+        crown.position.y = 11.2;
+        treeGroup.add(crown);
+
+        const tx = -185 + t * 18;
+        const tz = -195 + Math.sin(t * 1.7) * 16;
+        treeGroup.position.set(tx, 0, tz);
+        trackGroup.add(treeGroup);
+      }
+    }
 
     // Postes de iluminación del circuito (Imagen 1)
     for (let i = 0; i < SEGMENTS; i += 60) {

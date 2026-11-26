@@ -92,168 +92,266 @@
     return geom;
   }
 
-  // Genera textura del panel frontal Nassau (con placa y dorsal numérico)
+  // Genera textura del panel frontal Nassau (con placa, dorsal numérico y sponsors oficiales de Foto 2)
   function createNassauTexture(racer) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 512;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = racer.primaryColor;
+    // Color base: Naranja Lüsqtoff de competición (#FF5B00) con acentos del corredor
+    ctx.fillStyle = "#FF5B00";
     ctx.fillRect(0, 0, 512, 512);
 
-    ctx.fillStyle = racer.secondaryColor;
-    ctx.fillRect(0, 0, 38, 512);
-    ctx.fillRect(512 - 38, 0, 38, 512);
-
-    ctx.fillStyle = racer.stripeColor;
-    ctx.fillRect(38, 0, 12, 512);
-    ctx.fillRect(512 - 50, 0, 12, 512);
-
-    // Escudo blanco frontal para el dorsal de carrera
-    ctx.save();
-    ctx.translate(256, 210);
+    // Franjas laterales negras y color secundario
+    ctx.fillStyle = "#14171C";
     ctx.beginPath();
-    ctx.moveTo(-78, -70);
-    ctx.lineTo(78, -70);
-    ctx.quadraticCurveTo(92, 10, 68, 78);
-    ctx.lineTo(-68, 78);
-    ctx.quadraticCurveTo(-92, 10, -78, -70);
+    ctx.moveTo(0, 0); ctx.lineTo(60, 0); ctx.lineTo(95, 512); ctx.lineTo(0, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(512, 0); ctx.lineTo(512 - 60, 0); ctx.lineTo(512 - 95, 512); ctx.lineTo(512, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = racer.secondaryColor || "#FFFFFF";
+    ctx.fillRect(60, 0, 16, 512);
+    ctx.fillRect(512 - 76, 0, 16, 512);
+
+    // Escudo blanco frontal para el dorsal de carrera (Foto 2)
+    ctx.save();
+    ctx.translate(256, 175);
+    ctx.beginPath();
+    ctx.moveTo(-82, -72);
+    ctx.lineTo(82, -72);
+    ctx.quadraticCurveTo(96, 12, 72, 82);
+    ctx.lineTo(-72, 82);
+    ctx.quadraticCurveTo(-96, 12, -82, -72);
     ctx.closePath();
 
-    ctx.fillStyle = "#F7F9FC";
+    ctx.fillStyle = "#F8FAFC";
     ctx.fill();
     ctx.lineWidth = 10;
-    ctx.strokeStyle = "#181B20";
+    ctx.strokeStyle = "#14171C";
     ctx.stroke();
 
-    // Dorsal frontal sin invertir (legible de frente)
+    // Dorsal frontal en negro audaz
     ctx.fillStyle = "#14171C";
-    ctx.font = "italic 900 96px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx.font = "italic 900 98px 'Segoe UI', Impact, Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(racer.number), 0, 4);
     ctx.restore();
+
+    // Sponsor RUS y Waterplast sobre el dorsal
+    ctx.fillStyle = "#0288D1";
+    ctx.font = "900 24px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("RUS", 256, 68);
+
+    // Cartel oficial LÜSQTOFF en la parte inferior del panel Nassau (Foto 2)
+    ctx.fillStyle = "#111418";
+    ctx.beginPath();
+    ctx.moveTo(85, 335);
+    ctx.lineTo(427, 335);
+    ctx.lineTo(395, 455);
+    ctx.lineTo(117, 455);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "italic 900 52px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("LÜSQTOFF", 256, 395);
+
+    // Detalle rojo/naranja en el logo
+    ctx.fillStyle = "#FF5B00";
+    ctx.fillRect(175, 428, 162, 8);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 4;
     return tex;
   }
 
-  // Genera textura del spoiler delantero
+  // Genera textura del spoiler delantero con librea oficial LÜSQTOFF (Foto 2)
   function createSpoilerTexture(racer) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 256;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = racer.primaryColor;
+    // Fondo naranja competición
+    ctx.fillStyle = "#FF5B00";
     ctx.fillRect(0, 0, 512, 256);
 
-    ctx.fillStyle = racer.secondaryColor;
+    // Patrón aerodinámico negro en los laterales
+    ctx.fillStyle = "#14171C";
     ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(145, 0); ctx.lineTo(95, 256); ctx.lineTo(0, 256);
+    ctx.moveTo(0, 0); ctx.lineTo(165, 0); ctx.lineTo(115, 256); ctx.lineTo(0, 256);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(512, 0); ctx.lineTo(512 - 145, 0); ctx.lineTo(512 - 95, 256); ctx.lineTo(512, 256);
+    ctx.moveTo(512, 0); ctx.lineTo(512 - 165, 0); ctx.lineTo(512 - 115, 256); ctx.lineTo(512, 256);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = racer.stripeColor;
+    // Franjas de acento del piloto
+    ctx.fillStyle = racer.secondaryColor || "#FFFFFF";
     ctx.beginPath();
-    ctx.moveTo(145, 0); ctx.lineTo(185, 0); ctx.lineTo(135, 256); ctx.lineTo(95, 256);
+    ctx.moveTo(165, 0); ctx.lineTo(195, 0); ctx.lineTo(145, 256); ctx.lineTo(115, 256);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(512 - 145, 0); ctx.lineTo(512 - 185, 0); ctx.lineTo(512 - 135, 256); ctx.lineTo(512 - 95, 256);
+    ctx.moveTo(512 - 165, 0); ctx.lineTo(512 - 195, 0); ctx.lineTo(512 - 145, 256); ctx.lineTo(512 - 115, 256);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.fillRect(175, 175, 162, 55);
+    // Bloque central negro con logo LÜSQTOFF
+    ctx.fillStyle = "#111418";
+    ctx.fillRect(155, 140, 202, 85);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeRect(155, 140, 202, 85);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "italic 900 42px 'Segoe UI', Impact, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("LÜSQTOFF", 256, 182);
+
+    // Sponsors laterales RUS
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("RUS", 65, 128);
+    ctx.fillText("RUS", 512 - 65, 128);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 4;
     return tex;
   }
 
-  // Genera textura para los pontones laterales (izquierdo y derecho adaptados para leerse siempre al derecho)
+  // Genera textura para los pontones laterales con LÜSQTOFF y dorsal (Foto 2)
   function createSidePodTexture(racer, isRightSide) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 256;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = racer.primaryColor;
+    // Base Naranja de competición
+    ctx.fillStyle = "#FF5B00";
     ctx.fillRect(0, 0, 512, 256);
 
     if (isRightSide) {
-      // Pontón Derecho (Object018, visto desde la derecha del kart: izquierda es el frente, derecha es la cola)
-      // La placa numérica va hacia la cola (derecha del canvas, U=1 / X~362)
-      // Franjas decorativas hacia el frente (izquierda del canvas, X~100-240)
-      ctx.fillStyle = racer.secondaryColor;
+      // Pontón Derecho (frente hacia la izquierda, cola hacia la derecha)
+      // Gráficos negros angulares
+      ctx.fillStyle = "#14171A";
       ctx.beginPath();
-      ctx.moveTo(202, 0); ctx.lineTo(102, 0); ctx.lineTo(172, 256); ctx.lineTo(272, 256);
+      ctx.moveTo(260, 0); ctx.lineTo(80, 0); ctx.lineTo(160, 256); ctx.lineTo(320, 256);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = racer.stripeColor;
+      // Franja de contraste del piloto
+      ctx.fillStyle = racer.secondaryColor || "#FFFFFF";
       ctx.beginPath();
-      ctx.moveTo(237, 0); ctx.lineTo(202, 0); ctx.lineTo(272, 256); ctx.lineTo(307, 256);
+      ctx.moveTo(290, 0); ctx.lineTo(260, 0); ctx.lineTo(320, 256); ctx.lineTo(350, 256);
       ctx.closePath();
       ctx.fill();
 
-      // Placa blanca con borde oscuro para el dorsal (hacia la parte trasera del pontón)
+      // LÜSQTOFF central en blanco con borde negro
+      ctx.save();
+      ctx.translate(210, 128);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#111418";
+      ctx.lineWidth = 8;
+      ctx.font = "italic 900 68px 'Segoe UI', Impact, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.strokeText("LÜSQTOFF", 0, 0);
+      ctx.fillText("LÜSQTOFF", 0, 0);
+      ctx.restore();
+
+      // Placa blanca con dorsal en la parte trasera
       ctx.fillStyle = "#F8FAFC";
       ctx.strokeStyle = "#14171A";
       ctx.lineWidth = 8;
-      ctx.fillRect(362, 48, 108, 136);
-      ctx.strokeRect(362, 48, 108, 136);
+      ctx.fillRect(372, 45, 108, 140);
+      ctx.strokeRect(372, 45, 108, 140);
 
-      // Número de corredor legible de izquierda a derecha (sin invertir)
       ctx.save();
-      ctx.translate(416, 116);
+      ctx.translate(426, 115);
       ctx.fillStyle = "#14171A";
-      ctx.font = "italic 900 84px 'Segoe UI', Impact, Arial, sans-serif";
+      ctx.font = "italic 900 86px 'Segoe UI', Impact, Arial, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(racer.number), 0, 0);
       ctx.restore();
+
+      // Sponsor RUS y Waterplast hacia adelante
+      ctx.fillStyle = "#0288D1";
+      ctx.font = "900 24px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("RUS", 50, 60);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("Waterplast", 60, 95);
     } else {
-      // Pontón Izquierdo (Object017, visto desde la izquierda del kart: izquierda es la cola, derecha es el frente)
-      // La placa numérica va hacia la cola (izquierda del canvas, U=0 / X~42)
-      // Franjas decorativas hacia el frente (derecha del canvas, X~240-410)
-      ctx.fillStyle = racer.secondaryColor;
+      // Pontón Izquierdo (cola hacia la izquierda, frente hacia la derecha)
+      ctx.fillStyle = "#14171A";
       ctx.beginPath();
-      ctx.moveTo(310, 0); ctx.lineTo(410, 0); ctx.lineTo(340, 256); ctx.lineTo(240, 256);
+      ctx.moveTo(252, 0); ctx.lineTo(432, 0); ctx.lineTo(352, 256); ctx.lineTo(192, 256);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = racer.stripeColor;
+      ctx.fillStyle = racer.secondaryColor || "#FFFFFF";
       ctx.beginPath();
-      ctx.moveTo(275, 0); ctx.lineTo(310, 0); ctx.lineTo(240, 256); ctx.lineTo(205, 256);
+      ctx.moveTo(222, 0); ctx.lineTo(252, 0); ctx.lineTo(192, 256); ctx.lineTo(162, 256);
       ctx.closePath();
       ctx.fill();
 
-      // Placa blanca con borde oscuro para el dorsal (hacia la parte trasera del pontón)
+      // LÜSQTOFF central
+      ctx.save();
+      ctx.translate(302, 128);
+      ctx.rotate(0.06);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#111418";
+      ctx.lineWidth = 8;
+      ctx.font = "italic 900 68px 'Segoe UI', Impact, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.strokeText("LÜSQTOFF", 0, 0);
+      ctx.fillText("LÜSQTOFF", 0, 0);
+      ctx.restore();
+
+      // Placa blanca con dorsal en la parte trasera (izquierda)
       ctx.fillStyle = "#F8FAFC";
       ctx.strokeStyle = "#14171A";
       ctx.lineWidth = 8;
-      ctx.fillRect(42, 48, 108, 136);
-      ctx.strokeRect(42, 48, 108, 136);
+      ctx.fillRect(32, 45, 108, 140);
+      ctx.strokeRect(32, 45, 108, 140);
 
-      // Número de corredor legible de izquierda a derecha
       ctx.save();
-      ctx.translate(96, 116);
+      ctx.translate(86, 115);
       ctx.fillStyle = "#14171A";
-      ctx.font = "italic 900 84px 'Segoe UI', Impact, Arial, sans-serif";
+      ctx.font = "italic 900 86px 'Segoe UI', Impact, Arial, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(racer.number), 0, 0);
       ctx.restore();
+
+      // Sponsor RUS y Waterplast hacia adelante
+      ctx.fillStyle = "#0288D1";
+      ctx.font = "900 24px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("RUS", 462, 60);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("Waterplast", 452, 95);
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -863,6 +961,107 @@
     return cachedBlobShadowTexture;
   }
 
+  // Paragolpes perimetral tubular continuo envolvente de 3 barras acanaladas (Rental / Competición Buenos Aires - Foto 2)
+  function createWraparoundRentalBumper() {
+    const bumperGroup = new THREE.Group();
+    const bumperMat = new THREE.MeshStandardMaterial({
+      color: "#16181C",
+      roughness: 0.65,
+      metalness: 0.12
+    });
+    const bracketMat = new THREE.MeshStandardMaterial({
+      color: "#282C34",
+      roughness: 0.45,
+      metalness: 0.75
+    });
+
+    // 3 niveles horizontales de defensas tubulares (Foto 2)
+    const tubeRadius = 0.024;
+    const yLevels = [0.088, 0.155, 0.222];
+
+    yLevels.forEach((y) => {
+      // 1. Barras laterales rectas (cubriendo todo el lateral y ruedas)
+      const sideLen = 1.73;
+      const sideGeom = new THREE.CylinderGeometry(tubeRadius, tubeRadius, sideLen, 12);
+      [-0.835, 0.835].forEach((sideX) => {
+        const sideRail = new THREE.Mesh(sideGeom, bumperMat);
+        sideRail.rotation.x = Math.PI / 2;
+        sideRail.position.set(sideX, y, 0.015);
+        sideRail.castShadow = true;
+        sideRail.receiveShadow = true;
+        bumperGroup.add(sideRail);
+      });
+
+      // 2. Arco frontal curvo (envolviendo el spoiler delantero y ruedas delanteras)
+      const frontCurvePts = [];
+      const frontW = 0.835;
+      const frontZStart = 0.88;
+      const frontApexZ = 1.16;
+      for (let i = 0; i <= 16; i++) {
+        const frac = i / 16;
+        const x = THREE.MathUtils.lerp(-frontW, frontW, frac);
+        const z = frontZStart + Math.cos((frac - 0.5) * Math.PI) * (frontApexZ - frontZStart);
+        frontCurvePts.push(new THREE.Vector3(x, y, z));
+      }
+      const frontCurve = new THREE.CatmullRomCurve3(frontCurvePts);
+      const frontTubeGeom = new THREE.TubeGeometry(frontCurve, 20, tubeRadius, 8, false);
+      const frontTube = new THREE.Mesh(frontTubeGeom, bumperMat);
+      frontTube.castShadow = true;
+      frontTube.receiveShadow = true;
+      bumperGroup.add(frontTube);
+
+      // 3. Barra trasera curva (envolviendo tren trasero y ruedas)
+      const rearCurvePts = [];
+      const rearZStart = -0.85;
+      const rearApexZ = -1.02;
+      for (let i = 0; i <= 14; i++) {
+        const frac = i / 14;
+        const x = THREE.MathUtils.lerp(-frontW, frontW, frac);
+        const z = rearZStart - Math.cos((frac - 0.5) * Math.PI) * (rearZStart - rearApexZ);
+        rearCurvePts.push(new THREE.Vector3(x, y, z));
+      }
+      const rearCurve = new THREE.CatmullRomCurve3(rearCurvePts);
+      const rearTubeGeom = new THREE.TubeGeometry(rearCurve, 16, tubeRadius, 8, false);
+      const rearTube = new THREE.Mesh(rearTubeGeom, bumperMat);
+      rearTube.castShadow = true;
+      rearTube.receiveShadow = true;
+      bumperGroup.add(rearTube);
+    });
+
+    // Postes verticales de refuerzo que unen los 3 niveles tubulares (Foto 2)
+    const vertGeom = new THREE.CylinderGeometry(tubeRadius * 0.95, tubeRadius * 0.95, 0.155, 10);
+    const postPositions = [
+      [-0.38, 1.12], [0.0, 1.16], [0.38, 1.12],
+      [-0.835, 0.88], [0.835, 0.88],
+      [-0.835, 0.32], [0.835, 0.32],
+      [-0.835, -0.28], [0.835, -0.28],
+      [-0.835, -0.85], [0.835, -0.85],
+      [-0.32, -1.00], [0.32, -1.00]
+    ];
+    postPositions.forEach((pos) => {
+      const vPost = new THREE.Mesh(vertGeom, bumperMat);
+      vPost.position.set(pos[0], 0.155, pos[1]);
+      vPost.castShadow = true;
+      bumperGroup.add(vPost);
+    });
+
+    // Soportes de anclaje de acero al chasis central
+    const bracketGeom = new THREE.BoxGeometry(0.24, 0.035, 0.045);
+    const bracketPoints = [
+      [-0.71, 0.15, 0.45], [0.71, 0.15, 0.45],
+      [-0.71, 0.15, -0.45], [0.71, 0.15, -0.45],
+      [0.0, 0.15, 0.98], [0.0, 0.15, -0.88]
+    ];
+    bracketPoints.forEach((bp) => {
+      const br = new THREE.Mesh(bracketGeom, bracketMat);
+      br.position.set(bp[0], bp[1], bp[2]);
+      if (bp[0] === 0) br.rotation.y = Math.PI / 2;
+      bumperGroup.add(br);
+    });
+
+    return bumperGroup;
+  }
+
   window.createKartInstance = function (racer, options) {
     options = options || {};
     const root = new THREE.Group();
@@ -900,13 +1099,13 @@
       side: THREE.DoubleSide
     });
     const matPrimaryBody = new THREE.MeshStandardMaterial({
-      color: racer.primaryColor,
+      color: "#FF5B00", // Naranja oficial de competición LÜSQTOFF (Foto 2)
       roughness: 0.30,
       metalness: 0.15,
       side: THREE.DoubleSide
     });
     const matSecondaryAccent = new THREE.MeshStandardMaterial({
-      color: racer.secondaryColor,
+      color: racer.secondaryColor || "#181B20",
       roughness: 0.35,
       metalness: 0.20,
       side: THREE.DoubleSide
@@ -985,6 +1184,10 @@
     addStaticPart("Object002", matSecondaryAccent);
     addStaticPart("Object028", matDarkMetal);
     addStaticPart("RearBumperWide", matMatteBlack);
+
+    // Paragolpes perimetral tubular continuo envolvente de 3 barras (Rental / Competición Buenos Aires - Foto 2)
+    const rentalBumper = createWraparoundRentalBumper();
+    chassisTiltGroup.add(rentalBumper);
 
     addStaticPart("ChassisFrame", matWhiteChassis);
     addStaticPart("Seat", matSeatBlack);
