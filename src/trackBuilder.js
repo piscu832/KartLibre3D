@@ -1055,8 +1055,23 @@
         const fenceMesh = new THREE.Mesh(new THREE.PlaneGeometry(fDist, 2.6), fenceMat);
         const midPos = fPos1.clone().add(fPos2).multiplyScalar(0.5);
         fenceMesh.position.set(midPos.x, 1.35, midPos.z);
-        fenceMesh.rotation.y = Math.atan2(fPos2.x - fPos1.x, fPos2.z - fPos1.z);
+        // Orientar paralelo a la pista (alineado exactamente del poste 1 al poste 2)
+        fenceMesh.rotation.y = Math.atan2(fPos1.z - fPos2.z, fPos2.x - fPos1.x);
+
+        // Ajustar repetición de textura UV para que los rombos de la reja no queden estirados
+        const uv = fenceMesh.geometry.attributes.uv;
+        for (let u = 0; u < uv.count; u++) {
+          uv.setX(u, uv.getX(u) * (fDist * 1.5));
+          uv.setY(u, uv.getY(u) * 3.5);
+        }
+        uv.needsUpdate = true;
         trackGroup.add(fenceMesh);
+
+        // Barra superior tubular de la reja (rail galvanizado que une los postes)
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(fDist, 0.06, 0.06), fencePostMat);
+        rail.position.set(midPos.x, 2.65, midPos.z);
+        rail.rotation.y = Math.atan2(fPos1.z - fPos2.z, fPos2.x - fPos1.x);
+        trackGroup.add(rail);
       }
 
       // 2. Pilas de neumáticos reales (negros y azul marino) y Bloques de contención azul y blanco
@@ -1093,7 +1108,7 @@
           );
           const bPos = s.pt.clone().addScaledVector(s.right, -TRACK_HALF_WIDTH - 0.95);
           block.position.set(bPos.x, 0.38, bPos.z);
-          block.rotation.y = Math.atan2(s.tan.x, s.tan.z);
+          block.rotation.y = Math.atan2(-s.tan.z, s.tan.x);
           block.castShadow = true;
           trackGroup.add(block);
         }
@@ -1108,7 +1123,7 @@
           );
           const bPos = s.pt.clone().addScaledVector(s.right, TRACK_HALF_WIDTH + 2.45);
           bannerPlane.position.set(bPos.x, 0.85, bPos.z);
-          bannerPlane.rotation.y = Math.atan2(s.tan.x, s.tan.z);
+          bannerPlane.rotation.y = Math.atan2(-s.tan.z, s.tan.x);
           trackGroup.add(bannerPlane);
         }
       }
