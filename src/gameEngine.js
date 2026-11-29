@@ -132,6 +132,23 @@
 
   // ==================== CONFIGURACIÓN DEL USUARIO Y PERSISTENCIA (LOCALSTORAGE) ====================
   const SETTINGS_KEY = "kartlibre3d_user_settings";
+  const DEFAULT_GAMEPAD_CONFIG = {
+    deadzone: 0.15,
+    vibration: true,
+    throttleBtn: 7,      // Gatillo RT / R2
+    throttleAltBtn: 0,   // Botón A / ✕
+    brakeBtn: 6,         // Gatillo LT / L2
+    brakeAltBtn: 1,      // Botón B / ◯
+    steerAxis: 0,        // Palanca Izquierda Eje X
+    steerLeftBtn: 14,    // D-Pad Izquierda
+    steerRightBtn: 15,   // D-Pad Derecha
+    boostBtn: 5,         // RB / R1
+    boostAltBtn: 2,      // Botón X / ▢
+    cameraBtn: 3,        // Botón Y / △
+    pauseBtn: 9,         // Start / Options
+    weatherBtn: 8        // Select / Back / Share
+  };
+
   const appSettings = {
     steerSensitivity: 1.0,        // 0.5 a 2.0 (50% a 200%, default 100%)
     controlMode: "JOYSTICK",      // Predeterminado: "JOYSTICK" | "ACCELEROMETER"
@@ -140,7 +157,8 @@
     difficulty: "MEDIUM",         // "EASY" | "MEDIUM" | "HARD"
     rainMode: true,               // true (lluvia) | false (seco)
     raceLaps: 20,                 // Vueltas para la Carrera Final (1 a 100, default 20)
-    trackId: "V1"                 // "V1" (Kartódromo Bs. As.) | "V2" (Llantas Blancas)
+    trackId: "V1",                // "V1" (Kartódromo Bs. As.) | "V2" (Llantas Blancas)
+    gamepad: Object.assign({}, DEFAULT_GAMEPAD_CONFIG)
   };
 
   function loadSavedSettings() {
@@ -173,6 +191,9 @@
         }
         if (parsed.trackId === "V1" || parsed.trackId === "V2") {
           appSettings.trackId = parsed.trackId;
+        }
+        if (parsed.gamepad && typeof parsed.gamepad === "object") {
+          appSettings.gamepad = Object.assign({}, DEFAULT_GAMEPAD_CONFIG, parsed.gamepad);
         }
       }
     } catch (e) {
@@ -1074,6 +1095,9 @@
           const avgSpd = (a.speed + b.speed) * 0.5;
           a.speed = THREE.MathUtils.lerp(a.speed, avgSpd, 0.18);
           b.speed = THREE.MathUtils.lerp(b.speed, avgSpd, 0.18);
+          if (a.isPlayer || b.isPlayer) {
+            triggerGamepadVibration(110, 0.35, 0.55);
+          }
         }
       }
     }
@@ -2231,6 +2255,18 @@
       }
     });
 
+    const btnGamepadMenu = document.getElementById("btn-gamepad-menu");
+    if (btnGamepadMenu) {
+      btnGamepadMenu.addEventListener("click", () => {
+        applyAllSettings();
+        if (modal) modal.classList.remove("hidden");
+        const gpGroup = document.getElementById("settings-group-gamepad");
+        if (gpGroup) {
+          setTimeout(() => gpGroup.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        }
+      });
+    }
+
     if (closeBtn) {
       closeBtn.addEventListener("click", () => {
         saveSettings();
@@ -2402,6 +2438,423 @@
         saveSettings();
       });
     });
+
+    setupGamepadListeners();
+  }
+
+  // ==================== SOPORTE COMPLETO Y CONFIGURACIÓN DE JOYSTICK / GAMEPAD FÍSICO ====================
+  let activeRemapAction = null;
+  let toastTimeoutId = null;
+  let prevGpCameraBtn = false;
+  let prevGpPauseBtn = false;
+  let prevGpWeatherBtn = false;
+  let prevGpStartBtn = false;
+  let lastGamepadConnectedId = null;
+
+  function showToastNotification(msg, durationMs = 3200) {
+    const el = document.getElementById("toast-notify");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (toastTimeoutId) clearTimeout(toastTimeoutId);
+    toastTimeoutId = setTimeout(() => {
+      el.classList.add("hidden");
+    }, durationMs);
+  }
+
+  function triggerGamepadVibration(durationMs = 130, weak = 0.35, strong = 0.55) {
+    if (!appSettings.gamepad || !appSettings.gamepad.vibration) return;
+    if (!navigator.getGamepads) return;
+    const gamepads = navigator.getGamepads();
+    for (let i = 0; i < gamepads.length; i++) {
+      const gp = gamepads[i];
+      if (gp && gp.connected && gp.vibrationActuator && typeof gp.vibrationActuator.playEffect === "function") {
+        try {
+          gp.vibrationActuator.playEffect("dual-rumble", {
+            startDelay: 0,
+            duration: durationMs,
+            weakMagnitude: weak,
+            strongMagnitude: strong
+          }).catch(() => {});
+        } catch (e) { }
+      }
+    }
+  }
+
+  function getGamepadButtonLabel(btnIdx) {
+    const labels = {
+      0: "Botón 0 (A / ✕)",
+      1: "Botón 1 (B / ◯)",
+      2: "Botón 2 (X / ▢)",
+      3: "Botón 3 (Y / △)",
+      4: "Botón 4 (LB / L1)",
+      5: "Botón 5 (RB / R1)",
+      6: "Gatillo LT / L2 (6)",
+      7: "Gatillo RT / R2 (7)",
+      8: "Select / Share (8)",
+      9: "Start / Menú (9)",
+      10: "L3 (Stick Izq.)",
+      11: "R3 (Stick Der.)",
+      12: "D-Pad Arriba (▲)",
+      13: "D-Pad Abajo (▼)",
+      14: "D-Pad Izquierda (◀)",
+      15: "D-Pad Derecha (▶)",
+      16: "Botón Home / Guía"
+    };
+    return labels[btnIdx] || `Botón ${btnIdx}`;
+  }
+
+  function getGamepadAxisLabel(axisIdx) {
+    const labels = {
+      0: "Palanca Izquierda (Eje X)",
+      1: "Palanca Izquierda (Eje Y)",
+      2: "Palanca Derecha (Eje X)",
+      3: "Palanca Derecha (Eje Y)"
+    };
+    return labels[axisIdx] || `Eje Analógico ${axisIdx}`;
+  }
+
+  function renderGamepadMappingUI() {
+    const listEl = document.getElementById("gamepad-mapping-list");
+    if (!listEl) return;
+    const cfg = appSettings.gamepad || DEFAULT_GAMEPAD_CONFIG;
+
+    const actions = [
+      { key: "throttleBtn", label: "🏎️ Acelerar", valueLabel: getGamepadButtonLabel(cfg.throttleBtn), type: "btn" },
+      { key: "brakeBtn", label: "🛑 Frenar / Reversa", valueLabel: getGamepadButtonLabel(cfg.brakeBtn), type: "btn" },
+      { key: "steerAxis", label: "🕹️ Dirección / Giro", valueLabel: getGamepadAxisLabel(cfg.steerAxis), type: "axis" },
+      { key: "boostBtn", label: "⚡ Boost / Nitro", valueLabel: getGamepadButtonLabel(cfg.boostBtn), type: "btn" },
+      { key: "cameraBtn", label: "🎥 Cambiar Cámara", valueLabel: getGamepadButtonLabel(cfg.cameraBtn), type: "btn" },
+      { key: "pauseBtn", label: "⏸️ Pausar Carrera", valueLabel: getGamepadButtonLabel(cfg.pauseBtn), type: "btn" },
+      { key: "weatherBtn", label: "🌧️ Alternar Clima", valueLabel: getGamepadButtonLabel(cfg.weatherBtn), type: "btn" }
+    ];
+
+    listEl.innerHTML = "";
+    actions.forEach((act) => {
+      const row = document.createElement("div");
+      row.className = "gamepad-map-row";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "gamepad-action-name";
+      nameSpan.textContent = act.label;
+
+      const rightDiv = document.createElement("div");
+      rightDiv.className = "gamepad-map-right";
+
+      const badge = document.createElement("span");
+      badge.className = "gamepad-binding-badge";
+      badge.textContent = act.valueLabel;
+
+      const btn = document.createElement("button");
+      btn.className = "btn-remap" + (activeRemapAction === act.key ? " listening" : "");
+      btn.textContent = activeRemapAction === act.key ? "⏳ Pulsa en tu control..." : "Reasignar";
+      btn.addEventListener("click", () => {
+        if (activeRemapAction === act.key) {
+          activeRemapAction = null;
+        } else {
+          activeRemapAction = act.key;
+        }
+        renderGamepadMappingUI();
+      });
+
+      rightDiv.appendChild(badge);
+      rightDiv.appendChild(btn);
+      row.appendChild(nameSpan);
+      row.appendChild(rightDiv);
+      listEl.appendChild(row);
+    });
+  }
+
+  function updateGamepadConnectionStatus(gp) {
+    const statusBadge = document.getElementById("gamepad-status-badge");
+    const infoEl = document.getElementById("gamepad-device-info");
+    const testerEl = document.getElementById("gamepad-live-tester");
+    if (!statusBadge || !infoEl) return;
+
+    if (gp && gp.connected) {
+      statusBadge.textContent = "🟢 Conectado";
+      statusBadge.style.background = "#16A34A";
+      const cleanName = (gp.id || "Control Genérico").split("(")[0].trim();
+      infoEl.textContent = `Control activo: ${cleanName} (${gp.buttons.length} botones, ${gp.axes.length} ejes)`;
+      if (testerEl) testerEl.classList.remove("hidden");
+    } else {
+      statusBadge.textContent = "⚪ Desconectado";
+      statusBadge.style.background = "#334155";
+      infoEl.textContent = "Conecta tu joystick o control (Xbox, PlayStation, PC USB/Bluetooth) y presiona cualquier botón para detectarlo.";
+      if (testerEl) testerEl.classList.add("hidden");
+    }
+  }
+
+  function updateLiveGamepadTester(gp, steerVal, gasVal, brakeVal) {
+    const modal = document.getElementById("settings-modal");
+    if (!modal || modal.classList.contains("hidden")) return;
+
+    const steerBar = document.getElementById("tester-steer-bar");
+    const steerNum = document.getElementById("tester-steer-val");
+    const gasBar = document.getElementById("tester-gas-bar");
+    const brakeBar = document.getElementById("tester-brake-bar");
+    const chipsContainer = document.getElementById("tester-buttons-chips");
+
+    if (steerBar) {
+      const pct = Math.max(0, Math.min(86, 43 + steerVal * 43));
+      steerBar.style.left = pct.toFixed(1) + "%";
+    }
+    if (steerNum) steerNum.textContent = steerVal.toFixed(2);
+    if (gasBar) gasBar.style.width = Math.round(gasVal * 100) + "%";
+    if (brakeBar) brakeBar.style.width = Math.round(brakeVal * 100) + "%";
+
+    if (chipsContainer && gp) {
+      const count = Math.min(16, gp.buttons.length);
+      if (chipsContainer.children.length !== count) {
+        chipsContainer.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const chip = document.createElement("span");
+          chip.className = "tester-chip";
+          chip.textContent = "B" + i;
+          chipsContainer.appendChild(chip);
+        }
+      }
+      for (let i = 0; i < count; i++) {
+        const b = gp.buttons[i];
+        const pressed = Boolean(b && (b.pressed || b.value > 0.3));
+        chipsContainer.children[i].classList.toggle("active", pressed);
+      }
+    }
+  }
+
+  function handleGamepadRemappingCapture(gp) {
+    if (!activeRemapAction || !gp) return;
+    const cfg = appSettings.gamepad;
+
+    if (activeRemapAction === "steerAxis") {
+      // Detectar movimiento significativo en cualquier eje
+      for (let a = 0; a < gp.axes.length; a++) {
+        if (Math.abs(gp.axes[a]) > 0.65) {
+          cfg.steerAxis = a;
+          activeRemapAction = null;
+          saveSettings();
+          renderGamepadMappingUI();
+          if (audio) audio.playBeep(660, 0.12);
+          showToastNotification(`🕹️ Dirección asignada a: ${getGamepadAxisLabel(a)}`);
+          return;
+        }
+      }
+    } else {
+      // Detectar cualquier botón o gatillo presionado
+      for (let b = 0; b < gp.buttons.length; b++) {
+        const btn = gp.buttons[b];
+        if (btn && (btn.pressed || btn.value > 0.55)) {
+          cfg[activeRemapAction] = b;
+          // Si reasignó manualmente acelerador o freno, evitar conflicto con el botón alternativo si es distinto
+          if (activeRemapAction === "throttleBtn") cfg.throttleAltBtn = null;
+          if (activeRemapAction === "brakeBtn") cfg.brakeAltBtn = null;
+          if (activeRemapAction === "boostBtn") cfg.boostAltBtn = null;
+          activeRemapAction = null;
+          saveSettings();
+          renderGamepadMappingUI();
+          if (audio) audio.playBeep(660, 0.12);
+          showToastNotification(`🎮 Asignado a: ${getGamepadButtonLabel(b)}`);
+          return;
+        }
+      }
+    }
+  }
+
+  function setupGamepadListeners() {
+    renderGamepadMappingUI();
+
+    const dzSlider = document.getElementById("setting-gamepad-deadzone");
+    const dzVal = document.getElementById("setting-gamepad-deadzone-val");
+    if (dzSlider) {
+      dzSlider.value = Math.round((appSettings.gamepad.deadzone || 0.15) * 100);
+      if (dzVal) dzVal.textContent = dzSlider.value + "%";
+      dzSlider.addEventListener("input", (e) => {
+        const pct = parseInt(e.target.value, 10) || 15;
+        appSettings.gamepad.deadzone = pct / 100;
+        if (dzVal) dzVal.textContent = pct + "%";
+        saveSettings();
+      });
+    }
+
+    const btnVibOn = document.getElementById("btn-gamepad-vibration-on");
+    const btnVibOff = document.getElementById("btn-gamepad-vibration-off");
+    const updateVibUI = () => {
+      if (btnVibOn) btnVibOn.classList.toggle("active", Boolean(appSettings.gamepad.vibration));
+      if (btnVibOff) btnVibOff.classList.toggle("active", !appSettings.gamepad.vibration);
+    };
+    updateVibUI();
+
+    if (btnVibOn) {
+      btnVibOn.addEventListener("click", () => {
+        appSettings.gamepad.vibration = true;
+        updateVibUI();
+        saveSettings();
+        triggerGamepadVibration(160, 0.5, 0.7);
+      });
+    }
+    if (btnVibOff) {
+      btnVibOff.addEventListener("click", () => {
+        appSettings.gamepad.vibration = false;
+        updateVibUI();
+        saveSettings();
+      });
+    }
+
+    const btnResetGp = document.getElementById("btn-reset-gamepad");
+    if (btnResetGp) {
+      btnResetGp.addEventListener("click", () => {
+        appSettings.gamepad = Object.assign({}, DEFAULT_GAMEPAD_CONFIG);
+        activeRemapAction = null;
+        if (dzSlider) {
+          dzSlider.value = 15;
+          if (dzVal) dzVal.textContent = "15%";
+        }
+        updateVibUI();
+        saveSettings();
+        renderGamepadMappingUI();
+        showToastNotification("🔄 Controles de joystick restablecidos a valores predeterminados");
+      });
+    }
+
+    window.addEventListener("gamepadconnected", (e) => {
+      lastGamepadConnectedId = e.gamepad.id;
+      updateGamepadConnectionStatus(e.gamepad);
+      const cleanName = (e.gamepad.id || "Joystick").split("(")[0].trim();
+      showToastNotification(`🎮 Joystick conectado: ${cleanName}`);
+    });
+
+    window.addEventListener("gamepaddisconnected", () => {
+      lastGamepadConnectedId = null;
+      updateGamepadConnectionStatus(null);
+      showToastNotification("⚪ Joystick desconectado");
+    });
+  }
+
+  function updateGamepadInput(dt) {
+    if (!navigator.getGamepads) return;
+    const gamepads = navigator.getGamepads();
+    let gp = null;
+    for (let i = 0; i < gamepads.length; i++) {
+      if (gamepads[i] && gamepads[i].connected) {
+        gp = gamepads[i];
+        break;
+      }
+    }
+
+    if (!gp) {
+      if (lastGamepadConnectedId !== null) {
+        lastGamepadConnectedId = null;
+        updateGamepadConnectionStatus(null);
+      }
+      return;
+    }
+
+    if (lastGamepadConnectedId !== gp.id) {
+      lastGamepadConnectedId = gp.id;
+      updateGamepadConnectionStatus(gp);
+    }
+
+    // Si el usuario está reasignando un botón, capturar el siguiente pulso
+    if (activeRemapAction) {
+      handleGamepadRemappingCapture(gp);
+      return;
+    }
+
+    const cfg = appSettings.gamepad || DEFAULT_GAMEPAD_CONFIG;
+
+    // 1. Acelerador
+    let gpThrottle = 0;
+    if (gp.buttons[cfg.throttleBtn]) {
+      gpThrottle = Math.max(gpThrottle, gp.buttons[cfg.throttleBtn].value || (gp.buttons[cfg.throttleBtn].pressed ? 1 : 0));
+    }
+    if (typeof cfg.throttleAltBtn === "number" && gp.buttons[cfg.throttleAltBtn]) {
+      gpThrottle = Math.max(gpThrottle, gp.buttons[cfg.throttleAltBtn].value || (gp.buttons[cfg.throttleAltBtn].pressed ? 1 : 0));
+    }
+
+    // 2. Freno / Reversa
+    let gpBrake = 0;
+    if (gp.buttons[cfg.brakeBtn]) {
+      gpBrake = Math.max(gpBrake, gp.buttons[cfg.brakeBtn].value || (gp.buttons[cfg.brakeBtn].pressed ? 1 : 0));
+    }
+    if (typeof cfg.brakeAltBtn === "number" && gp.buttons[cfg.brakeAltBtn]) {
+      gpBrake = Math.max(gpBrake, gp.buttons[cfg.brakeAltBtn].value || (gp.buttons[cfg.brakeAltBtn].pressed ? 1 : 0));
+    }
+
+    // 3. Dirección (Eje Analógico + Deadzone + D-Pad)
+    const rawAxis = gp.axes[cfg.steerAxis] || 0;
+    const dz = cfg.deadzone || 0.15;
+    let gpSteerVal = 0;
+    if (Math.abs(rawAxis) > dz) {
+      const norm = (Math.abs(rawAxis) - dz) / (1.0 - dz);
+      const steerSens = appSettings.steerSensitivity || 1.0;
+      gpSteerVal = Math.sign(rawAxis) * Math.min(1.0, Math.pow(norm, 1.1) * steerSens);
+    }
+    let gpLeft = gpSteerVal < 0 ? Math.abs(gpSteerVal) : 0;
+    let gpRight = gpSteerVal > 0 ? gpSteerVal : 0;
+
+    if (gp.buttons[cfg.steerLeftBtn] && gp.buttons[cfg.steerLeftBtn].pressed) gpLeft = 1;
+    if (gp.buttons[cfg.steerRightBtn] && gp.buttons[cfg.steerRightBtn].pressed) gpRight = 1;
+
+    // 4. Boost
+    let gpBoost = false;
+    if (gp.buttons[cfg.boostBtn] && gp.buttons[cfg.boostBtn].pressed) gpBoost = true;
+    if (typeof cfg.boostAltBtn === "number" && gp.buttons[cfg.boostAltBtn] && gp.buttons[cfg.boostAltBtn].pressed) gpBoost = true;
+
+    // Combinar con entradas de teclado sin pisar controles táctiles activos en móvil
+    const kbThrottle = (keys["KeyW"] || keys["ArrowUp"]) ? 1 : 0;
+    const kbBrake = (keys["KeyS"] || keys["ArrowDown"]) ? 1 : 0;
+    const kbLeft = (keys["KeyA"] || keys["ArrowLeft"]) ? 1 : 0;
+    const kbRight = (keys["KeyD"] || keys["ArrowRight"]) ? 1 : 0;
+    const kbBoost = Boolean(keys["Space"] || keys["ShiftLeft"]);
+
+    if (gpThrottle > 0 || kbThrottle > 0) {
+      input.throttle = Math.max(kbThrottle, gpThrottle);
+    } else if (!isMobilePlatform()) {
+      input.throttle = 0;
+    }
+
+    if (gpBrake > 0 || kbBrake > 0) {
+      input.brake = Math.max(kbBrake, gpBrake);
+    } else if (!isMobilePlatform()) {
+      input.brake = 0;
+    }
+
+    if (gpLeft > 0 || gpRight > 0 || kbLeft > 0 || kbRight > 0) {
+      input.left = Math.max(kbLeft, gpLeft);
+      input.right = Math.max(kbRight, gpRight);
+    } else if (!isMobilePlatform() && appSettings.controlMode !== "ACCELEROMETER") {
+      input.left = 0;
+      input.right = 0;
+    }
+
+    input.boost = kbBoost || gpBoost;
+
+    // 5. Acciones puntuales con debounce (Cámara, Pausa, Clima, Iniciar)
+    const curCam = Boolean(gp.buttons[cfg.cameraBtn] && gp.buttons[cfg.cameraBtn].pressed);
+    if (curCam && !prevGpCameraBtn) toggleCameraMode();
+    prevGpCameraBtn = curCam;
+
+    const curPause = Boolean(gp.buttons[cfg.pauseBtn] && gp.buttons[cfg.pauseBtn].pressed);
+    if (curPause && !prevGpPauseBtn) {
+      if (gameState === "RACING" || gameState === "COUNTDOWN" || gameState === "PAUSED") {
+        togglePauseRace();
+      }
+    }
+    prevGpPauseBtn = curPause;
+
+    const curWeather = Boolean(gp.buttons[cfg.weatherBtn] && gp.buttons[cfg.weatherBtn].pressed);
+    if (curWeather && !prevGpWeatherBtn) toggleWeatherMode();
+    prevGpWeatherBtn = curWeather;
+
+    const settingsModal = document.getElementById("settings-modal");
+    const isSettingsOpen = settingsModal && !settingsModal.classList.contains("hidden");
+    const curStart = Boolean((gp.buttons[9] && gp.buttons[9].pressed) || (gp.buttons[0] && gp.buttons[0].pressed));
+    if (curStart && !prevGpStartBtn && gameState === "MENU" && !isSettingsOpen) {
+      startStageSession("RECON");
+    }
+    prevGpStartBtn = curStart;
+
+    updateLiveGamepadTester(gp, rawAxis, gpThrottle, gpBrake);
   }
 
   function setupTrackCarouselListeners() {
@@ -2803,6 +3256,8 @@
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      updateGamepadInput(dt);
 
       if (track && track.blimpGroup) {
         const bAngle = now * 0.00008;

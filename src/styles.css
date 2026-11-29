@@ -2243,4 +2243,208 @@ body, html {
   }
 }
 
+/* ==================== CONFIGURACIÓN DE JOYSTICK / GAMEPAD FÍSICO ==================== */
+.gamepad-device-info {
+  font-size: 11.5px;
+  color: #94A3B8;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 7px 10px;
+  line-height: 1.35;
+}
+
+.gamepad-live-tester {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gamepad-tester-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.tester-label {
+  color: #CBD5E1;
+  font-weight: 700;
+  min-width: 78px;
+}
+
+.tester-axis-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: rgba(30, 41, 59, 0.9);
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tester-axis-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  left: 43%;
+  background: #38BDF8;
+  border-radius: 999px;
+  transition: left 0.04s linear;
+}
+
+.tester-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22C55E, #4ADE80);
+  border-radius: 999px;
+  transition: width 0.04s linear;
+}
+
+.tester-bar-fill.tester-brake {
+  background: linear-gradient(90deg, #EF4444, #F87171);
+}
+
+.tester-meter-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tester-mini-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94A3B8;
+}
+
+.tester-val {
+  font-family: monospace;
+  font-size: 11px;
+  color: #38BDF8;
+  min-width: 36px;
+  text-align: right;
+}
+
+.tester-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.tester-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #64748B;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.08s ease;
+}
+
+.tester-chip.active {
+  background: #0284C7;
+  color: #FFFFFF;
+  border-color: #7DD3FC;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+}
+
+.gamepad-map-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gamepad-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+
+.gamepad-action-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #E2E8F0;
+}
+
+.gamepad-map-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gamepad-binding-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7DD3FC;
+  background: rgba(2, 132, 199, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.btn-remap {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(30, 41, 59, 0.9);
+  color: #F8FAFC;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-remap:hover {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38BDF8;
+}
+
+.btn-remap.listening {
+  background: linear-gradient(135deg, #D97706, #F59E0B);
+  border-color: #FDE68A;
+  color: #FFFFFF;
+  animation: pulseRemap 0.9s infinite alternate;
+}
+
+@keyframes pulseRemap {
+  from { box-shadow: 0 0 6px rgba(245, 158, 11, 0.4); }
+  to   { box-shadow: 0 0 14px rgba(245, 158, 11, 0.9); }
+}
+
+/* Notificación Toast Flotante */
+.toast-notification {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  color: #F8FAFC;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
 

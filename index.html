@@ -18,7 +18,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <title>KartLibre 3D • Kartódromo Ciudad de Buenos Aires</title>
-  <link rel="stylesheet" href="src/styles.css?v=38" />
+  <link rel="stylesheet" href="src/styles.css?v=39" />
 </head>
 <body>
   <!-- Escena 3D WebGL (Three.js) -->
@@ -40,8 +40,11 @@
           <button id="btn-tracks-menu" class="app-action-btn" title="Menú para elegir entre los circuitos oficiales">
             🏁 Elegir Pista
           </button>
-          <button id="btn-settings-menu" class="app-action-btn" title="Configurar controles, sensibilidad, audio, vueltas y dificultad">
+          <button id="btn-settings-menu" class="app-action-btn" title="Configurar controles, joystick, sensibilidad, audio, vueltas y dificultad">
             ⚙️ Configuración
+          </button>
+          <button id="btn-gamepad-menu" class="app-action-btn" title="Conectar joystick / gamepad y configurar sus botones">
+            🎮 Joystick
           </button>
           <button id="btn-install-pwa" class="app-action-btn app-btn-install hidden" title="Instalar KartLibre 3D como App en tu dispositivo Android / PC">
             📲 Instalar App
@@ -144,6 +147,7 @@
         <strong>Controles:</strong> <code>W / ↑</code> Acelerar &bull; <code>S / ↓</code> Frenar / Reversa &bull;
         <code>A / D</code> o <code>← / →</code> Doblar &bull; <code>Espacio</code> Boost &bull;
         <code>P / Esc</code> Pausa &bull; <code>C</code> Cámara &bull; <code>V</code> Clima &bull;
+        <strong>🎮 Joystick:</strong> USB/BT Configurable &bull;
         <strong>📱 Móvil:</strong> Joystick Táctil (o Acelerómetro configurable)
       </div>
     </div>
@@ -346,6 +350,72 @@
             <span class="slider-limit">200%</span>
           </div>
           <div class="settings-hint">Ajusta la velocidad y ángulo de respuesta del volante y giros.</div>
+        </div>
+
+        <!-- 1B. Joystick / Gamepad Físico (USB & Bluetooth) -->
+        <div class="settings-group" id="settings-group-gamepad">
+          <div class="settings-group-header">
+            <span class="settings-label">🎮 Joystick / Gamepad Físico (USB &amp; Bluetooth)</span>
+            <span id="gamepad-status-badge" class="settings-badge-val" style="background:#334155;">⚪ Desconectado</span>
+          </div>
+          <div id="gamepad-device-info" class="gamepad-device-info">
+            Conecta tu joystick o control (Xbox, PlayStation, PC USB/Bluetooth) y presiona cualquier botón para detectarlo.
+          </div>
+
+          <!-- Monitor de prueba en vivo -->
+          <div id="gamepad-live-tester" class="gamepad-live-tester hidden">
+            <div class="gamepad-tester-row">
+              <span class="tester-label">🕹️ Eje Giro:</span>
+              <div class="tester-axis-bar-bg"><div id="tester-steer-bar" class="tester-axis-bar"></div></div>
+              <span id="tester-steer-val" class="tester-val">0.00</span>
+            </div>
+            <div class="gamepad-tester-row">
+              <span class="tester-label">🏎️ Pedales:</span>
+              <div class="tester-meter-row">
+                <span class="tester-mini-lbl">ACEL</span>
+                <div class="tester-axis-bar-bg"><div id="tester-gas-bar" class="tester-bar-fill"></div></div>
+                <span class="tester-mini-lbl" style="margin-left:6px;">FRENO</span>
+                <div class="tester-axis-bar-bg"><div id="tester-brake-bar" class="tester-bar-fill tester-brake"></div></div>
+              </div>
+            </div>
+            <div id="tester-buttons-chips" class="tester-chips-row"></div>
+          </div>
+
+          <!-- Mapeo y Configuración de Botones -->
+          <div class="gamepad-mapping-container">
+            <div class="settings-group-header" style="margin-top:6px;">
+              <span class="settings-label" style="font-size:12px;">🔧 Configuración de Botones y Ejes</span>
+              <button id="btn-reset-gamepad" class="pill-mini-btn" title="Restablecer botones predeterminados">
+                🔄 Restablecer
+              </button>
+            </div>
+            <div id="gamepad-mapping-list" class="gamepad-map-grid"></div>
+          </div>
+
+          <!-- Zona Muerta de Palanca (Deadzone) -->
+          <div style="margin-top:6px;">
+            <div class="settings-group-header">
+              <span class="settings-label" style="font-size:12px;">🕹️ Zona Muerta de Palanca (Deadzone)</span>
+              <span id="setting-gamepad-deadzone-val" class="settings-badge-val">15%</span>
+            </div>
+            <div class="settings-slider-row">
+              <span class="slider-limit">5%</span>
+              <input id="setting-gamepad-deadzone" type="range" min="5" max="35" step="1" value="15" class="settings-slider" />
+              <span class="slider-limit">35%</span>
+            </div>
+            <div class="settings-hint">Evita que el kart doble solo si la palanca analógica tiene deriva (drift).</div>
+          </div>
+
+          <!-- Vibración (Force Feedback) -->
+          <div style="margin-top:6px;">
+            <div class="settings-group-header" style="margin-bottom:4px;">
+              <span class="settings-label" style="font-size:12px;">📳 Vibración en Joystick (Rumble)</span>
+            </div>
+            <div class="pill-group">
+              <button id="btn-gamepad-vibration-on" class="option-pill active" data-vibration="true">📳 Vibración Activada</button>
+              <button id="btn-gamepad-vibration-off" class="option-pill" data-vibration="false">🔇 Sin Vibración</button>
+            </div>
+          </div>
         </div>
 
         <!-- 2. Método de Dirección en Móvil / Táctil: Joystick (Predeterminado) vs Acelerómetro -->
@@ -598,15 +668,18 @@
     </div>
   </div>
 
+  <!-- Notificación Toast Flotante (Conexión Joystick / Eventos) -->
+  <div id="toast-notify" class="toast-notification hidden"></div>
+
   <!-- Scripts del Juego (cargados exclusivamente desde origen local bajo CSP estricto) -->
-  <script src="src/three.min.js?v=38"></script>
-  <script src="src/peerjs.min.js?v=38"></script>
-  <script src="src/kartModelData.js?v=38"></script>
-  <script src="src/racersData.js?v=38"></script>
-  <script src="src/kartFactory.js?v=38"></script>
-  <script src="src/trackBuilder.js?v=38"></script>
-  <script src="src/weatherAndAudio.js?v=38"></script>
-  <script src="src/networkManager.js?v=38"></script>
-  <script src="src/gameEngine.js?v=38"></script>
+  <script src="src/three.min.js?v=39"></script>
+  <script src="src/peerjs.min.js?v=39"></script>
+  <script src="src/kartModelData.js?v=39"></script>
+  <script src="src/racersData.js?v=39"></script>
+  <script src="src/kartFactory.js?v=39"></script>
+  <script src="src/trackBuilder.js?v=39"></script>
+  <script src="src/weatherAndAudio.js?v=39"></script>
+  <script src="src/networkManager.js?v=39"></script>
+  <script src="src/gameEngine.js?v=39"></script>
 </body>
 </html>
