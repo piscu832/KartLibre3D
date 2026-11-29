@@ -942,6 +942,101 @@
       const roof = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.6, 70), roofMat);
       roof.position.set(0, 8.2, 0);
       pitBuilding.add(roof);
+
+      // ==================== PUBLICIDAD GRANDE "CARAJO" EN EL EDIFICIO DE PISTA V2 ====================
+      const carajoTex = new THREE.TextureLoader().load("assets/ad-carajo.jpg");
+      if (THREE.SRGBColorSpace) {
+        carajoTex.colorSpace = THREE.SRGBColorSpace;
+      } else if (THREE.sRGBEncoding) {
+        carajoTex.encoding = THREE.sRGBEncoding;
+      }
+      carajoTex.anisotropy = 4;
+
+      const carajoMat = new THREE.MeshBasicMaterial({
+        map: carajoTex,
+        side: THREE.DoubleSide
+      });
+
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: "#1E293B",
+        roughness: 0.35,
+        metalness: 0.8
+      });
+      const steelTrussMat = new THREE.MeshStandardMaterial({
+        color: "#94A3B8",
+        roughness: 0.4,
+        metalness: 0.7
+      });
+
+      // 1. Gran Cartel Publicitario en la Fachada Lateral del Edificio (frente a la pista y grilla de largada)
+      // Proporción 16:9 (14.4m de ancho x 8.1m de alto)
+      const facadeBillboardGroup = new THREE.Group();
+      facadeBillboardGroup.position.set(5.12, 4.25, 4.0);
+      facadeBillboardGroup.lookAt(15.0, 4.25, 4.0);
+
+      const facadeBacking = new THREE.Mesh(new THREE.BoxGeometry(14.65, 8.35, 0.18), frameMat);
+      facadeBillboardGroup.add(facadeBacking);
+
+      const facadeSign = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 8.1), carajoMat);
+      facadeSign.position.set(0, 0, 0.11);
+      facadeBillboardGroup.add(facadeSign);
+
+      pitBuilding.add(facadeBillboardGroup);
+
+      // 2. Cartel Monumental en el Techo del Edificio (Rooftop Billboard sobre pilotes de acero)
+      // Proporción 16:9 (16.0m de ancho x 9.0m de alto) visible desde toda la recta principal
+      const roofBillboardGroup = new THREE.Group();
+      roofBillboardGroup.position.set(2.4, 13.8, 6.0);
+      roofBillboardGroup.lookAt(15.0, 13.8, 6.0);
+
+      // Columnas de soporte de acero ancladas al techo del edificio
+      const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5.8, 8), steelTrussMat);
+      p1.position.set(-6.5, -3.2, 0);
+      roofBillboardGroup.add(p1);
+
+      const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5.8, 8), steelTrussMat);
+      p2.position.set(6.5, -3.2, 0);
+      roofBillboardGroup.add(p2);
+
+      // Bastidor trasero del cartel de techo
+      const roofBacking = new THREE.Mesh(new THREE.BoxGeometry(16.25, 9.25, 0.24), frameMat);
+      roofBillboardGroup.add(roofBacking);
+
+      // Panel publicitario principal de CARAJO
+      const roofSign = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 9.0), carajoMat);
+      roofSign.position.set(0, 0, 0.14);
+      roofBillboardGroup.add(roofSign);
+
+      // Focos de iluminación superior del cartel monumental (spots LED de publicidad)
+      for (let s = -6.5; s <= 6.5; s += 4.33) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.2), steelTrussMat);
+        arm.position.set(s, 4.65, 0.65);
+        roofBillboardGroup.add(arm);
+
+        const spot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.5, 0.18, 0.35),
+          new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
+        );
+        spot.position.set(s, 4.58, 1.25);
+        spot.rotation.x = 0.35;
+        roofBillboardGroup.add(spot);
+      }
+
+      pitBuilding.add(roofBillboardGroup);
+
+      // 3. Cartel frontal en el testero del edificio (visible de frente al encarar la recta hacia la largada)
+      const frontEndBillboard = new THREE.Group();
+      frontEndBillboard.position.set(0, 4.25, -34.12);
+      frontEndBillboard.lookAt(0, 4.25, -50.0);
+
+      const frontBacking = new THREE.Mesh(new THREE.BoxGeometry(8.25, 4.75, 0.16), frameMat);
+      frontEndBillboard.add(frontBacking);
+
+      const frontSign = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 4.5), carajoMat);
+      frontSign.position.set(0, 0, 0.10);
+      frontEndBillboard.add(frontSign);
+
+      pitBuilding.add(frontEndBillboard);
     }
 
     // Torre de Control elevada gris con marcos de ventana rojos a la derecha de la recta (Imagen 1)

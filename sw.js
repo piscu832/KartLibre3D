@@ -1,24 +1,25 @@
 // Service Worker oficial de KartLibre 3D para instalación PWA en Android y soporte Offline
-const CACHE_NAME = "kartlibre3d-pwa-v37";
+const CACHE_NAME = "kartlibre3d-pwa-v38";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./src/styles.css?v=37",
-  "./src/three.min.js?v=37",
-  "./src/peerjs.min.js?v=37",
-  "./src/kartModelData.js?v=37",
-  "./src/racersData.js?v=37",
-  "./src/kartFactory.js?v=37",
-  "./src/trackBuilder.js?v=37",
-  "./src/weatherAndAudio.js?v=37",
-  "./src/networkManager.js?v=37",
-  "./src/gameEngine.js?v=37",
+  "./src/styles.css?v=38",
+  "./src/three.min.js?v=38",
+  "./src/peerjs.min.js?v=38",
+  "./src/kartModelData.js?v=38",
+  "./src/racersData.js?v=38",
+  "./src/kartFactory.js?v=38",
+  "./src/trackBuilder.js?v=38",
+  "./src/weatherAndAudio.js?v=38",
+  "./src/networkManager.js?v=38",
+  "./src/gameEngine.js?v=38",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
   "./assets/favicon.png",
   "./assets/logo-kartlibre.jpg",
+  "./assets/ad-carajo.jpg",
   "./Pistas/Kartódromo-V1.jpeg",
   "./Pistas/Kartódromo-V2.jpeg"
 ];

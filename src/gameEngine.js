@@ -2761,6 +2761,12 @@
 
     try {
       const params = new URLSearchParams(window.location.search);
+      if (params.has("track")) {
+        const rawTrack = String(params.get("track") || "").toUpperCase();
+        if (rawTrack === "V1" || rawTrack === "V2") {
+          switchTrack(rawTrack);
+        }
+      }
       if (params.has("racer")) {
         const parsedRacer = parseInt(params.get("racer"), 10);
         if (Number.isInteger(parsedRacer) && window.RACERS_LIST.some((r) => r.id === parsedRacer)) {
